@@ -49,6 +49,8 @@
       FamTM is com.FamTM.app: it was com.familytree.app until that turned out to be another
       listing's id, and a package name is only ever one app's.
 
+      USFT is com.usft.app, the id its release APK is signed under.
+
       The two slots need nothing here: a slot is an app chosen by hand from the launcher list, and
       that list is already visible through the intent above.
     -->
@@ -63,6 +65,7 @@
         <package android:name="com.CompassEDC.myapp" />
         <package android:name="app.ujournal" />
         <package android:name="app.unote" />
+        <package android:name="com.usft.app" />
     </queries>
 
     <application

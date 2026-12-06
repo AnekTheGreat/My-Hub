@@ -1,3 +1,16 @@
+## 1.11.0 - 6 December 2026
+
+USFT is one of the hub's own apps.
+
+- **A sixth card.** The screen carried five cards, and USFT had none: a phone with USFT installed
+  had nothing to tap that opened it. There is a USFT card now, and the screen counts it.
+- **It finds the app the APK is signed under.** The card looks for `com.usft.app`, and falls back
+  to the name the phone shows it by, USFT.
+- **It is on the shelf too.** Other apps lists it beside the rest, opening the release it
+  installs from.
+- **The explanation matches.** How the hub finds your apps says six cards, and names USFT's
+  package beside the others.
+
 ## 1.10.7 - 8 November 2026
 
 UNote is one of the hub's own apps, asked for the same way as the other four.

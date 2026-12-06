@@ -103,6 +103,15 @@ object Apps {
             packages = listOf("app.unote"),
             aliases = listOf("UNote")
         ),
+        HubApp(
+            id = "usft",
+            title = "USFT",
+            // USFT is built out of its own repository, and its applicationId has been com.usft.app
+            // from the first commit - the same id its release APK is signed under. The name is the
+            // fallback, for a phone that carries the APK under an id this card does not know.
+            packages = listOf("com.usft.app"),
+            aliases = listOf("USFT")
+        ),
         // The two slots. A slot is not built for anything: it carries no package names and no
         // aliases, so it resolves to nothing until an app is chosen by hand - which is what an
         // empty slot should do - and from then on it opens whatever that app is. Nothing about a

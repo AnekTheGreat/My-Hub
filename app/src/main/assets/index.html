@@ -107,7 +107,7 @@ footer{flex:0 0 auto;text-align:center;color:var(--chevron);font-size:11px;paddi
 <script>
 /* The screen My Hub draws. The version here is compared with the release's before a page update is
    applied, and release.yml refuses to publish unless it matches the version in build.gradle.kts. */
-var HUB_PAGE = "1.10.7";
+var HUB_PAGE = "1.11.0";
 
 var native = window.Hub || null;
 var S = null;
@@ -394,7 +394,9 @@ var OTHERS = [
   { label: 'UJournal', sub: 'A journal for the days you write down',
     url: 'https://github.com/AnekTheGreat/Journal/releases/latest' },
   { label: 'UNote', sub: 'Notes that link themselves, behind a PIN',
-    url: 'https://anekthegreat.github.io/UNote/' }
+    url: 'https://anekthegreat.github.io/UNote/' },
+  { label: 'USFT', sub: 'Spreadsheets, read the way Excel wrote them',
+    url: 'https://github.com/AnekTheGreat/USFT/releases/latest' }
 ];
 
 function others(){
@@ -407,10 +409,10 @@ function others(){
   });
   sheet('Other apps', {
     rows: rows,
-    note: 'The five apps beside this one, in the same order every app in the family lists them.\n\n' +
-      'SideCut opens its Play listing. FamTM, MeasureT, UJournal and UNote open the page or the\n' +
-      'release they install from, in the phone\'s own browser: one tap, and never a package that\n' +
-      'installs itself.',
+    note: 'The six apps beside this one, in the same order every app in the family lists them.\n\n' +
+      'SideCut opens its Play listing. FamTM, MeasureT, UJournal, UNote and USFT open the page or\n' +
+      'the release they install from, in the phone\'s own browser: one tap, and never a package\n' +
+      'that installs itself.',
     buttons: [{ label: 'Close', run: closeSheet }]
   });
 }
@@ -450,11 +452,11 @@ function about(){
   sheet('How the hub finds your apps', {
     note:
       'A card opens the app it found on this phone.\n\n' +
-      'The five cards the hub was built with look for their apps by package name, and if that ' +
+      'The six cards the hub was built with look for their apps by package name, and if that ' +
       'finds nothing they look for an app whose own name matches. SideCut\'s card opens the ' +
       'release build, com.SideCut.myapp, and knows the name the phone shows it under, SideCut ' +
       'Play; MeasureT installs from the Compass-EDC repository as com.CompassEDC.myapp; ' +
-      'UJournal installs from the Journal repository as app.ujournal; UNote installs from its own repository as app.unote.\n\n' +
+      'UJournal installs from the Journal repository as app.ujournal; UNote installs from its own repository as app.unote; USFT installs from the USFT repository as com.usft.app.\n\n' +
       'Slot 1 and Slot 2 are yours: they hold nothing until you choose an app for them, and then ' +
       'they take that app\'s icon and name. Tap an empty slot to choose, or hold one that is ' +
       'filled to change it or empty it again.\n\n' +
