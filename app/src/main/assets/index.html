@@ -107,7 +107,25 @@ footer{flex:0 0 auto;text-align:center;color:var(--chevron);font-size:11px;paddi
 <script>
 /* The screen My Hub draws. The version here is compared with the release's before a page update is
    applied, and release.yml refuses to publish unless it matches the version in build.gradle.kts. */
-var HUB_PAGE = "1.11.0";
+var HUB_PAGE = "1.12.0";
+
+/* The cards on the screen, named by the page rather than by the shell, so a page update can add or
+   change one without an installer. Each card is an id the usage totals are kept under, a title, the
+   package names to look for in order, and the names the phone may show the app by. A slot carries
+   neither, which is what makes it empty until an app is chosen by hand. */
+var CARDS = [
+  { id: 'famTM', title: 'FamTM', packages: ['com.FamTM.app'], aliases: ['FamTM', 'Family Tree'] },
+  { id: 'sidecut', title: 'SideCut', packages: ['com.SideCut.myapp', 'com.SideCut.play'],
+    aliases: ['SideCut Play', 'SideCut'] },
+  { id: 'measuret', title: 'MeasureT',
+    packages: ['com.CompassEDC.myapp', 'com.measuret.app', 'com.measuret', 'com.measuret.android'],
+    aliases: ['MeasureT', 'Measure T', 'Measure', 'Compass EDC', 'CompassEDC'] },
+  { id: 'journal', title: 'UJournal', packages: ['app.ujournal'], aliases: ['UJournal', 'Journal'] },
+  { id: 'unote', title: 'UNote', packages: ['app.unote'], aliases: ['UNote'] },
+  { id: 'usft', title: 'USFT', packages: ['com.usft.app'], aliases: ['USFT'] },
+  { id: 'slot1', title: 'Slot 1', packages: [], aliases: [], slot: true },
+  { id: 'slot2', title: 'Slot 2', packages: [], aliases: [], slot: true }
+];
 
 var native = window.Hub || null;
 var S = null;
@@ -452,7 +470,7 @@ function about(){
   sheet('How the hub finds your apps', {
     note:
       'A card opens the app it found on this phone.\n\n' +
-      'The six cards the hub was built with look for their apps by package name, and if that ' +
+      'The six cards this screen names look for their apps by package name, and if that ' +
       'finds nothing they look for an app whose own name matches. SideCut\'s card opens the ' +
       'release build, com.SideCut.myapp, and knows the name the phone shows it under, SideCut ' +
       'Play; MeasureT installs from the Compass-EDC repository as com.CompassEDC.myapp; ' +
@@ -592,6 +610,9 @@ window.hubToast = function(message){ toast(message); };
 
 $('#gear').addEventListener('click', settings);
 $('#scrim').addEventListener('click', function(e){ if (e.target === this) closeSheet(); });
+/* The shell draws what this page names. An older shell has no defineCards and answers with the
+   cards it was built with, so the screen is the same either way. */
+try { if (native && native.defineCards) native.defineCards(JSON.stringify(CARDS)); } catch (e){}
 render();
 if (native) native.ready();
 </script>

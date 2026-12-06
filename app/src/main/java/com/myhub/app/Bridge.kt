@@ -20,6 +20,9 @@ import java.util.Locale
  * check - are what this object answers, one method per question, each returning JSON so the page
  * can draw whatever it likes with it.
  *
+ * The page also names its cards ([defineCards]); the shell still decides what a card may reach,
+ * which is only ever an app with a launcher icon on this phone.
+ *
  * Nothing else is exposed. The page cannot read a file, ask for a package it was not given, or
  * open anything but an https link, so an over-the-air page has exactly the reach the Kotlin screen
  * it replaced had: the cards, the buttons behind the gear, and nothing more.
@@ -77,7 +80,7 @@ class Bridge(private val activity: MainActivity) {
      */
     @JavascriptInterface
     fun open(id: String): String {
-        val entry = Apps.ALL.firstOrNull { it.id == id } ?: return fail("No such card")
+        val entry = Apps.find(id) ?: return fail("No such card")
         val pkg = Apps.resolve(activity, entry) ?: return fail("${entry.title} is not on this phone")
         val pm = activity.packageManager
         val intent = pm.getLaunchIntentForPackage(pkg)
@@ -90,6 +93,52 @@ class Bridge(private val activity: MainActivity) {
         } catch (e: Exception) {
             fail("Could not start ${Apps.appName(pm, pkg)}")
         }
+    }
+
+    /**
+     * The page names the cards it wants drawn; the shell works out which app each one opens.
+     *
+     * This is what makes the card list part of the screen instead of part of the APK: a page
+     * update can add, rename or reorder a card without an installer, and the next launch is
+     * already carrying it. Shape is all that is checked here - a unique id, a title, and a handful
+     * of package names and aliases - because what a card may reach is unchanged: an app that has a
+     * launcher icon on this phone.
+     */
+    @JavascriptInterface
+    fun defineCards(json: String): String {
+        val array = try {
+            JSONArray(json)
+        } catch (e: Exception) {
+            return fail("Which cards?")
+        }
+        val cards = ArrayList<HubApp>()
+        val seen = HashSet<String>()
+        for (i in 0 until minOf(array.length(), MAX_CARDS)) {
+            val o = array.optJSONObject(i) ?: continue
+            val id = o.optString("id").trim()
+            val title = o.optString("title").trim()
+            if (id.isEmpty() || title.isEmpty() || !seen.add(id)) continue
+            cards += HubApp(
+                id = id,
+                title = title,
+                packages = strings(o.optJSONArray("packages")),
+                aliases = strings(o.optJSONArray("aliases")),
+                slot = o.optBoolean("slot")
+            )
+        }
+        if (cards.isEmpty()) return fail("No cards to draw")
+        Apps.define(cards)
+        return ok(cards.size.toString())
+    }
+
+    private fun strings(array: JSONArray?): List<String> {
+        if (array == null) return emptyList()
+        val out = ArrayList<String>()
+        for (i in 0 until minOf(array.length(), MAX_NAMES)) {
+            val s = array.optString(i).trim()
+            if (s.isNotEmpty()) out += s
+        }
+        return out
     }
 
     /** Every app on the phone that has an icon in the launcher, for the picker sheet. */
@@ -108,7 +157,7 @@ class Bridge(private val activity: MainActivity) {
     /** Point a card at [pkg]; an empty package gives the card back to its own search. */
     @JavascriptInterface
     fun bind(id: String, pkg: String): String {
-        val entry = Apps.ALL.firstOrNull { it.id == id } ?: return fail("No such card")
+        val entry = Apps.find(id) ?: return fail("No such card")
         Apps.bind(activity, entry, pkg.takeIf { it.isNotEmpty() })
         return ok("")
     }
@@ -205,6 +254,12 @@ class Bridge(private val activity: MainActivity) {
 
     private fun fail(message: String) =
         JSONObject().put("ok", false).put("message", message).toString()
+
+    private companion object {
+        /** A page that asks for more than this is broken, not ambitious. */
+        const val MAX_CARDS = 24
+        const val MAX_NAMES = 8
+    }
 
     /**
      * An app's icon as a PNG data URL, drawn at 96px and remembered. This is the one thing the page

@@ -62,7 +62,9 @@ Or build it yourself — see [Building](#building).
 
 ## How a card finds its app
 
-The hub ships knowing which app each card is meant to be, and asks your phone for it:
+The cards are named by the screen, not by the shell — the page that updates over the air carries
+the list, and the shell works out which app each card is meant to be. What each card asks your
+phone for:
 
 | Card | Package it looks for | If that is not installed |
 | --- | --- | --- |

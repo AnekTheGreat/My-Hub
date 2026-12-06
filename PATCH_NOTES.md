@@ -1,3 +1,18 @@
+## 1.12.0 - 6 December 2026
+
+The cards come from the screen now, the way SideCut's screen carries its own.
+
+- **A card no longer needs a new APK.** The page names the cards it draws, and the shell only
+  works out which app each one opens, so adding a card is a page update: it arrives over the air
+  on the next launch, like a colour or a sentence.
+- **What a card may reach has not changed.** It still opens only an app with a launcher icon on
+  this phone, found by the packages the page names, then by name, then by the app you chose by
+  hand. The slots, the picker and the usage totals work as before.
+- **A package the shell was not built with still resolves.** A card added by a page can name an
+  app the manifest's visibility list never heard of; the launcher list the hub already asks for
+  answers which package that is.
+- **The paper matches.** How a card finds its app says the list lives on the screen.
+
 ## 1.11.0 - 6 December 2026
 
 USFT is one of the hub's own apps.

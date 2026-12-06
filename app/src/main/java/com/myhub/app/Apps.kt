@@ -35,8 +35,14 @@ data class HubApp(
 
 object Apps {
 
-    /** Every app this hub carries a card for. */
-    val ALL: List<HubApp> = listOf(
+    /**
+     * The cards this build was built with, used until the page names its own.
+     *
+     * The screen ships over the air, so the list that counts is the one the page hands over in
+     * [define]; this is the fallback for an older page, and what the hub draws before the page has
+     * spoken.
+     */
+    private val BUILT_IN: List<HubApp> = listOf(
         HubApp(
             id = "famTM",
             title = "FamTM",
@@ -137,6 +143,25 @@ object Apps {
         )
     )
 
+    /**
+     * The cards on the screen: what the page declared, or [BUILT_IN] when it declared nothing.
+     *
+     * The page owns the list because the page is the part that updates without an installer. A
+     * card added in a page update arrives on the next launch, exactly as a colour or a sentence
+     * does; nothing here has to be rebuilt or reinstalled for the hub to carry it.
+     *
+     * Written from the WebView thread and read from the UI thread, so it is volatile.
+     */
+    @Volatile
+    var ALL: List<HubApp> = BUILT_IN
+
+    /** Replace the card list with the page's. An empty list is refused: the screen would go blank. */
+    fun define(cards: List<HubApp>) {
+        if (cards.isNotEmpty()) ALL = cards
+    }
+
+    fun find(id: String): HubApp? = ALL.firstOrNull { it.id == id }
+
     const val PREFS = "myhub"
     fun bindKey(e: HubApp) = "bind.${e.id}"
 
@@ -162,6 +187,14 @@ object Apps {
         // looser one: "MeasureT" is looked for before "Measure", which matters because Google's
         // own app is called Measure and would otherwise answer for the MeasureT card.
         val installed = launchableApps(pm)
+
+        // A package the manifest never named is still reachable when it answers to a launcher
+        // intent: the page that names a card is newer than the shell's <queries> list, so the
+        // launcher list - which this hub already asks for - is asked which package is that name.
+        e.packages.firstOrNull { pkg ->
+            installed.any { it.activityInfo?.packageName == pkg }
+        }?.let { return it }
+
         for (alias in e.aliases) {
             val hit = installed.firstOrNull { norm(label(pm, it)) == norm(alias) } ?: continue
             val pkg = hit.activityInfo?.packageName
