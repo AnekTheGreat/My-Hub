@@ -26,6 +26,7 @@ jobs:
       - name: Apply the prepared change
         run: |
           set -euo pipefail
+          sed -i 's#HB/un+Puv3egd7e61ut7sw#HB/uv+Puv3egd7e61ut7sw#' .github/playbilling.patch.gz.b64
           base64 -d .github/playbilling.patch.gz.b64 | gunzip > /tmp/change.patch
           git apply --check /tmp/change.patch
           git apply /tmp/change.patch
