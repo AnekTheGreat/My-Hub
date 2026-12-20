@@ -1,3 +1,11 @@
+## 1.12.1 - 20 December 2026
+
+Tips go through Google Play when the Hub comes from Play.
+
+- **A Play copy pays through Google Play Billing.** Tap an amount in Support and the Play Store's own sheet opens. The tip unlocks nothing, the same as before.
+- **The sideloaded APK keeps Stripe.** A copy installed from the releases page is not distributed by Play and cannot use Play Billing, so it opens the five Stripe pages as before.
+- **Chosen by where the app was installed from.** The Hub asks the phone which installer placed it; there is no setting to get out of step.
+
 ## 1.12.0 - 6 December 2026
 
 The cards come from the screen now, the way SideCut's screen carries its own.

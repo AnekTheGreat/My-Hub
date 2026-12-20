@@ -26,7 +26,7 @@ android {
         // and each release installs over the one before it - 1.10.1 -> 11001 over 1.10.0 -> 11000.
         // The screen ships separately, as a page, and release.yml refuses a release whose page
         // names any other version than this one.
-        versionName = "1.12.0"
+        versionName = "1.12.1"
         versionCode = versionName!!.split(".").let { p ->
             p[0].toInt() * 10_000 + p[1].toInt() * 100 + p[2].toInt()
         }
@@ -80,7 +80,9 @@ android {
     }
 }
 
-// No dependencies on purpose. The hub - the bridge, the updater and the page that loads over the
-// air - is built from classes the Android framework already has: WebView, org.json,
-// HttpURLConnection. There is nothing to download, nothing to conflict, and nothing to keep up to
-// date.
+// The hub itself - the bridge, the updater and the page that loads over the air - is built from
+// classes the Android framework already has: WebView, org.json, HttpURLConnection. The one library
+// is Google Play Billing, for tips in the copy installed from Play.
+dependencies {
+    implementation("com.android.billingclient:billing:9.2.1")
+}

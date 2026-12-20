@@ -49,6 +49,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bridge: Bridge
     private val main = Handler(Looper.getMainLooper())
+    private val tips by lazy { TipBilling(this) }                             // Google Play tips, on a Play install
 
     /** Set by the page's `ready()`, cleared on every load. */
     private var ready = false
@@ -163,6 +164,25 @@ class MainActivity : Activity() {
     }
 
     fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+
+    /** Buy one tip through Google Play Billing. A tip unlocks nothing, so there is only a thank you. */
+    fun buyTip(dollars: Int) {
+        tips.buy(dollars) { result ->
+            toast(when (result) {
+                "purchased" -> "Thanks for the tip!"
+                "cancelled" -> "Tip cancelled"
+                "pending" -> "Payment is pending - it will finish in Google Play"
+                "not-found" -> "This tip is not set up in Google Play yet"
+                "unavailable" -> "Google Play billing is not available on this phone"
+                else -> "Google Play billing didn't complete - try again"
+            })
+        }
+    }
+
+    override fun onDestroy() {
+        tips.destroy()
+        super.onDestroy()
+    }
 
     // ---- updates ----
 

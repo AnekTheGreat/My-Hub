@@ -107,7 +107,7 @@ footer{flex:0 0 auto;text-align:center;color:var(--chevron);font-size:11px;paddi
 <script>
 /* The screen My Hub draws. The version here is compared with the release's before a page update is
    applied, and release.yml refuses to publish unless it matches the version in build.gradle.kts. */
-var HUB_PAGE = "1.12.0";
+var HUB_PAGE = "1.12.1";
 
 /* The cards on the screen, named by the page rather than by the shell, so a page update can add or
    change one without an installer. Each card is an id the usage totals are kept under, a title, the
@@ -437,15 +437,22 @@ function others(){
 
 function tips(){
   var links = (S && S.tips) || [];
+  var viaPlay = !!(S && S.play && native && typeof native.tip === 'function');
   var rows = links.map(function(t){
     return {
-      label: 'Tip $' + t.dollars + ' through Stripe',
-      run: function(){ native.openUrl(t.url); closeSheet(); }
+      label: 'Tip $' + t.dollars + (viaPlay ? ' through Google Play' : ' through Stripe'),
+      run: function(){
+        if (viaPlay) { closeSheet(); native.tip(t.dollars); }
+        else { native.openUrl(t.url); closeSheet(); }
+      }
     };
   });
   sheet('Support My Hub', {
-    note: 'Tips pay for the phone, the signing key and the time. Nothing unlocks: My Hub is the ' +
-      'same app whether you tip or not, and the page Stripe opens never comes back here.',
+    note: viaPlay
+      ? 'Tips pay for the phone, the signing key and the time. Nothing unlocks: My Hub is the ' +
+        'same app whether you tip or not, and Google Play handles the payment.'
+      : 'Tips pay for the phone, the signing key and the time. Nothing unlocks: My Hub is the ' +
+        'same app whether you tip or not, and the page Stripe opens never comes back here.',
     rows: rows,
     buttons: [{ label: 'Not now', run: closeSheet }]
   });

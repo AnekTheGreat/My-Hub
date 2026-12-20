@@ -194,6 +194,12 @@ class Bridge(private val activity: MainActivity) {
         Usage.forgetAll(activity)
     }
 
+    /** A tip through Google Play Billing in the copy installed from Play. */
+    @JavascriptInterface
+    fun tip(dollars: Int) {
+        activity.runOnUiThread { activity.buyTip(dollars) }
+    }
+
     /** The tip jar: a Stripe page in the browser. The hub never sees a card number. */
     @JavascriptInterface
     fun openUrl(url: String) {

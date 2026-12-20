@@ -8,15 +8,14 @@ import android.widget.Toast
 /**
  * The tip jar.
  *
- * SideCut already takes tips through Stripe Payment Links: one fixed amount per link, paid on a
- * card page Stripe hosts, opened in the browser. This is the same five amounts and the same five
- * links. Nothing is baked into the APK beyond a URL string, no key of any kind is in the app, and
- * there is no server of ours in the middle - the phone hands the page to the browser and Stripe
- * does the rest.
+ * A copy installed from Google Play takes tips through Google Play Billing: the Play Store's own
+ * sheet and the same five amounts SideCut's Donate tab lists. A copy that came from anywhere else -
+ * the sideloaded APK - has no Billing to charge, so it opens the same five Stripe Payment Links
+ * SideCut uses, one fixed amount per link, paid on the card page Stripe hosts.
  *
- * A tip unlocks nothing here on purpose: the hub is the same app whether you tip or not, which is
- * why there is no receipt to check and nothing to keep in sync. If a link is ever retired, it is
- * retired in one place, in this list.
+ * Nothing is baked into the APK beyond public URLs and product ids, no key of any kind is in the
+ * app, and there is no server of ours in the middle. A tip unlocks nothing here on purpose: the hub
+ * is the same app whether you tip or not, which is why there is no receipt to check.
  */
 object Support {
 
@@ -29,7 +28,16 @@ object Support {
         50 to "https://buy.stripe.com/4gM8wOb6v23x8dqcoQdMI04"
     )
 
-    fun label(dollars: Int): String = "Tip \$$dollars through Stripe"
+    /** dollars -> Google Play Console product id (one-time consumable product per amount). */
+    val PRODUCTS: Map<Int, String> = mapOf(
+        2 to "tip2",
+        5 to "tip5",
+        10 to "tip10",
+        25 to "tip25",
+        50 to "tip50"
+    )
+
+    fun label(dollars: Int): String = "Tip \$$dollars"
 
     /** Hand a hosted Stripe page to the browser. The hub never sees a card number. */
     fun open(ctx: Context, url: String) {
