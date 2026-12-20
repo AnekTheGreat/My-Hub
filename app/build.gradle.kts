@@ -19,7 +19,8 @@ android {
 
     defaultConfig {
         applicationId = "com.myhub.app"
-        minSdk = 21
+        // Play Billing requires API 23; Google Play accepts uploads from API 24.
+        minSdk = 24
         targetSdk = 36
         // One source of truth: the name is written once and the code is computed from it, so the
         // APK on a phone, the APK CI builds and the release the updater reads can never disagree,
